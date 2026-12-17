@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parallax Organizer 5000</title>
+<style>
+:root{color-scheme:dark;--bg:#141918;--panel:#202725;--line:#414d46;--ink:#f3efdf;--muted:#a7b6aa;--green:#c5e877;--amber:#ffcb67}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}header,main,footer{max-width:1360px;margin:auto;padding:18px 24px}header{display:flex;gap:20px;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line)}small,.muted{color:var(--muted)}h1{font-size:clamp(25px,4vw,44px);letter-spacing:-.06em;margin:4px 0 0}h2{font-size:17px;margin:0 0 12px}p{margin:6px 0 12px;line-height:1.5}.eyebrow,.mono{font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--green)}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,355px);gap:13px;align-items:start}.box{padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:9px;margin-bottom:13px}.viewport{padding:0;overflow:hidden}canvas{display:block;width:100%;height:auto;background:#111}.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.controls{padding:11px}.transport{border-bottom:1px solid var(--line)}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;max-width:100%;background:#161e19;color:var(--ink);border:1px solid #596459;border-radius:5px;padding:6px 8px;min-height:33px}button{cursor:pointer}button:hover,button:focus-visible{border-color:var(--green)}button.primary{font-weight:800;background:var(--green);color:#172013;border-color:var(--green)}button:disabled{opacity:.4;cursor:default}label{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}input[type=range]{accent-color:var(--green);min-width:85px;flex:1}.timeline{margin-top:12px;display:grid;gap:8px}.track{border:1px solid #46534a;border-radius:6px;padding:8px}.track.selected{border-color:var(--green)}.strip{position:relative;height:25px;border-radius:3px;overflow:hidden;margin-top:7px;background:repeating-linear-gradient(90deg,#17201a,#17201a calc(10% - 1px),#354038 calc(10% - 1px),#354038 10%);cursor:crosshair}.note{position:absolute;top:6px;width:7px;height:13px;transform:translateX(-50%);border-radius:2px;pointer-events:none}.playhead{position:absolute;top:0;bottom:0;width:2px;background:white;z-index:2;pointer-events:none}.head{display:flex;justify-content:space-between;gap:7px;align-items:center}.tag{font:12px ui-monospace,monospace;color:var(--amber)}.row{display:grid;grid-template-columns:minmax(75px,1fr) 48px 62px auto;gap:5px;margin:7px 0}.row input{width:100%}.row button{padding:4px}.rowhead{color:var(--muted);font-size:11px}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}.split label{flex-direction:column;align-items:stretch}.assets{list-style:none;padding:0;max-height:155px;overflow:auto;margin:8px 0}.assets li{display:flex;gap:8px;align-items:center;padding:4px;overflow-wrap:anywhere}.swatch{display:inline-block;width:9px;height:9px;flex:none;border-radius:2px}.warning{color:var(--amber);min-height:1.5em}.hint{font-size:12px;color:var(--muted)}kbd{padding:0 3px;background:#29352c}footer{color:var(--muted);font-size:12px;padding-top:0}.mods{display:flex;gap:2px}.distance-strip{padding:8px 0 2px}.setup{margin-top:10px}.trackname{flex:1;min-width:75px}.legend{font-size:12px;margin-top:7px}.titlebar{align-items:center}@media(max-width:860px){.grid{grid-template-columns:1fr}header{align-items:start;flex-direction:column;gap:8px}header,main{padding:12px}.row{grid-template-columns:minmax(75px,1fr) 48px 58px auto}}
+</style></head><body>
+<header><div><div class="eyebrow">Runway Motion Lab · Offline preview</div><h1>Parallax Organizer 5000</h1></div><div class="bar"><button id="demo">Reset airport demo</button><button id="save">Export scene</button><button id="load">Import scene</button><button id="starter">Load Airport Starter</button><a href="Airport-Runway-01.json" download>Download starter JSON</a><input hidden id="sceneFile" type="file" accept=".json,application/json"></div></header>
+<main class="grid"><div>
+<section class="box viewport"><canvas id="view" width="1000" height="380" aria-label="Animated preview of scenery"></canvas>
+<div class="bar controls transport"><button class="primary" id="play">▶ Play</button><button id="rewind">↶ Start</button><label>Thrust <input id="speed" type="range" min=".2" max="4" step=".1" value="1"><output id="speedVal">1×</output></label><label><select id="camera" aria-label="Preview camera"><option value="forward">Runway · forward</option><option value="side">Side scroll</option></select></label><label><input id="loop" type="checkbox" checked> Loop</label></div>
+<div class="bar controls"><input id="seek" type="range" min="0" value="0" max="1000" step=".1" aria-label="Scrub scene distance"><output class="mono" id="meter">0 u</output></div></section>
+<section class="box"><div class="head"><div><div class="eyebrow">01 / Score</div><h2>Scenery tracks</h2></div><button id="addTrack">+ Track</button></div><div class="bar"><label>Scene length (0 = auto) <input id="length" type="number" min="0" max="150000" value="0" style="width:92px"></label></div><div class="hint">Left to right is distance. Each tick is a prop. Select a track to edit it; click its strip to scrub.</div><div id="timeline" class="timeline"></div><div id="cue" class="legend muted"></div></section>
+</div><div>
+<section class="box"><div class="eyebrow">02 / Arrangement</div><h2>Track editor</h2><div id="editor"></div></section>
+<section class="box"><div class="eyebrow">03 / Asset bin</div><h2>Plug in your files</h2><div class="bar"><button id="addAsset">Import assets</button><input hidden type="file" id="assetFile" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml,.obj,.stl,.glb"></div><p class="hint">PNG, JPG, WebP, SVG, OBJ, STL, or basic uncompressed GLB. Meshes appear as shaded preview cutouts. Nothing uploads.</p><ul class="assets" id="assets"></ul><div role="status" class="warning" id="notice"></div></section>
+</div></main><footer>Scene JSON includes imported asset data. Distance units are for blocking out a scene, not real-world measurements. <kbd>Space</kbd> play / pause.</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), V=$('view'), G=V.getContext('2d'), W=1000,H=380;
+const maxFile=8*1024*1024, maxBundle=28*1024*1024, color=['#b5d080','#65c8e5','#ffc66c','#e79baa','#bdadff','#e9ea8f'];
+const builtins=[['cloud','Cloud','#cbdde0',95],['hill','Hill','#829888',130],['tree','Tree','#7eab69',40],['trailer','Trailer','#d5c5a3',58],['tower','ATC Tower','#ffc66c',76],['light','Edge light','#ffdc80',13],['sign','Taxi sign','#f9b846',22],['flash','Near flash','#fff3df',10]].map(([id,name,c,extent])=>({id,name,c,extent,kind:'builtin'}));
+const uid=()=>globalThis.crypto?.randomUUID?.()??('a'+Date.now().toString(36)+Math.random().toString(36).slice(2));
+const cap=(x,lo,hi,d=lo)=>Number.isFinite(+x)?Math.max(lo,Math.min(hi,+x)):d, int=(x,lo,hi,d)=>Math.round(cap(x,lo,hi,d)), clone=o=>JSON.parse(JSON.stringify(o)), mod=(x,n)=>((x%n)+n)%n;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const R=(id,count,gap)=>({id,count,gap});
+const T=(name,mode,weight,side,offset,repeat,rows)=>({name,mode,weight,side,offset,repeat,rows});
+const demo=()=>[
+T('High clouds','sky',1,'both',85,6,[R('cloud',2,185)]),
+T('Horizon hills','sky',2,'both',0,5,[R('hill',3,120)]),
+T('Airport landmarks','ground',6,'left',115,1,[R('tree',10,28),R('trailer',1,95),R('tree',10,28),R('tower',1,115)]),
+T('Runway edge','ground',32,'both',40,9,[R('light',5,62),R('sign',1,85)]),
+T('Peripheral flashes','ground',64,'alternate',135,8,[R('flash',3,132)])];
+function compile(t) {
+ const out=[];let x=t.offset;
+ for(let p=0;p<t.repeat;p++)for(const row of t.rows)for(let j=0;j<row.count;j++) {
+  if(out.length>=4000)return out;
+  out.push({x,id:row.id,i:out.length});x+=row.gap;
+ }
+ return out;
+}
+function samplePattern(t,ids,repeat){t.rows=ids.map(([id,count])=>R(id,count,60));t.repeat=repeat}
+let tracks=demo(), list=clone(builtins), selected=2, pos=0, end=1160, playing=false, last=0, schedule=[], manualEnd=0;
+const cache=new Map(), uploads=()=>list.filter(a=>a.kind!=='builtin');
+function recalc(){
+ schedule=tracks.map(compile);
+ const landmarkEnds=tracks.flatMap((t,i)=>t.mode==='ground'&&t.repeat===1?[schedule[i].at(-1)?.x??0]:[]);
+ end=manualEnd||Math.max(650,120+(landmarkEnds.length?Math.max(...landmarkEnds):Math.max(0,...schedule.map(s=>s.at(-1)?.x??0))));
+ pos=cap(pos,0,end);$('seek').max=end;
+}
+const asset=id=>list.find(a=>a.id===id);
+function announce(s=''){$('notice').textContent=s}
+function opts(vals,p){return vals.map(([v,n])=>'<option value="'+esc(v)+'"'+(p===v?' selected':'')+'>'+esc(n)+'</option>').join('')}
+function input(k,v,l,h,step=1){return '<input data-k="'+k+'" value="'+esc(v)+'" type="number" min="'+l+'" max="'+h+'" step="'+step+'">'}
+function showTracks(){
+ $('timeline').innerHTML=tracks.map((t,i)=>'<div class="track '+(i===selected?'selected':'')+'"><div class="head"><button class="trackname" data-track="'+i+'">'+esc(t.name)+'</button><span class="tag">'+t.weight+' weight · '+schedule[i].length+' props</span></div><div class="strip" data-strip="'+i+'" title="Click to scrub">'+schedule[i].filter(n=>n.x<=end).filter((_,j)=>j%Math.max(1,Math.ceil(schedule[i].length/500))===0).map(n=>'<span class="note" style="left:'+100*n.x/end+'%;background:'+(asset(n.id)?.c??'#eee')+'"></span>').join('')+'<i class="playhead"></i></div></div>').join('');
+}
+function showEditor(){
+ const t=tracks[selected];
+ $('editor').innerHTML='<div class="split"><label>Name<input data-k="name" value="'+esc(t.name)+'"></label><label>Motion weight'+input('weight',t.weight,0,96,.5)+'</label><label>Projection<select data-k="mode">'+opts([['ground','Ground / perspective'],['sky','Sky / drifting']],t.mode)+'</select></label><label>Placement<select data-k="side">'+opts([['left','Left'],['right','Right'],['both','Both sides'],['alternate','Alternate sides']],t.side)+'</select></label><label>Start at (u)'+input('offset',t.offset,0,50000)+'</label><label>Repeat whole pattern'+input('repeat',t.repeat,1,40)+'</label></div><div class="bar setup"><button data-pattern="alternate">A / B alternating</button><button data-pattern="sixth">5 × A, then B</button></div><div class="row rowhead"><span>Asset</span><span>Count</span><span>Gap (u)</span><span>Order</span></div>'+t.rows.map((r,i)=>'<div class="row" data-row="'+i+'"><select data-r="id" aria-label="Asset">'+opts(list.map(a=>[a.id,a.name]),r.id)+'</select><input data-r="count" aria-label="Count" type="number" min="1" max="100" value="'+r.count+'"><input data-r="gap" aria-label="Gap" type="number" min="1" max="10000" value="'+r.gap+'"><div class="mods"><button data-rowcmd="up" aria-label="Move row up" '+(!i?'disabled':'')+'>↑</button><button data-rowcmd="down" aria-label="Move row down" '+(i===t.rows.length-1?'disabled':'')+'>↓</button><button data-rowcmd="del" aria-label="Remove row" '+(t.rows.length<2?'disabled':'')+'>×</button></div></div>').join('')+'<div class="bar"><button data-cmd="row">+ Asset run</button><button data-cmd="copy">Duplicate track</button><button data-cmd="delete" '+(tracks.length<2?'disabled':'')+'>Delete track</button></div><div class="hint setup">Gap is the distance after each prop, including the last one in a run. Presets use the first two distinct assets on this track. Weights change apparent depth and speed, not the placement distances.</div>';
+}
+function showAssets(){$('assets').innerHTML=list.map(a=>'<li><i class="swatch" style="background:'+a.c+'"></i>'+esc(a.name)+' <small>'+(a.kind==='builtin'?'demo':esc(a.ext.toUpperCase()))+'</small></li>').join('')}
+function renderUI(edit=true){recalc();showTracks();if(edit)showEditor();showAssets();updateMeter()}
+function updateMeter(){
+ $('seek').value=pos;$('meter').value=Math.round(pos)+' / '+end+' u';const p=pos/end*100+'%';
+ document.querySelectorAll('.playhead').forEach(n=>n.style.left=p);
+ const s=schedule[selected]??[],next=s.find(n=>n.x>=pos);
+ $('cue').textContent=next?'Next on '+tracks[selected].name+': '+(asset(next.id)?.name??next.id)+' at '+next.x+' u':'End of '+(tracks[selected]?.name??'track');
+}
+function play(on){playing=on;last=0;$('play').textContent=on?'Ⅱ Pause':'▶ Play'}
+$('timeline').onclick=e=>{const b=e.target.closest('[data-track]'),s=e.target.closest('[data-strip]');
+ if(b){selected=+b.dataset.track;renderUI()}
+ if(s){let x=s.getBoundingClientRect();play(false);pos=cap((e.clientX-x.left)/x.width*end,0,end);updateMeter()}
+};
+$('editor').onchange=e=>{
+ const d=e.target.dataset,t=tracks[selected],v=e.target.value;
+ if(d.k){const range={weight:[0,96],offset:[0,50000],repeat:[1,40]}[d.k];t[d.k]=range?(d.k==='weight'?cap(v,...range,t[d.k]):int(v,...range,t[d.k])):v.slice(0,60);}
+ if(d.r){const row=t.rows[+e.target.closest('[data-row]').dataset.row];row[d.r]=d.r==='id'?v:int(v,1,d.r==='count'?100:10000,row[d.r]);}
+ renderUI();
+};
+$('editor').onclick=e=>{
+ const d=e.target.dataset,t=tracks[selected];
+ if(d.pattern){const a=t.rows[0].id,b=t.rows.find(r=>r.id!==a)?.id??(a==='sign'?'light':'sign');samplePattern(t,[[a,d.pattern==='sixth'?5:1],[b,1]],8)}
+ if(d.rowcmd){const i=+e.target.closest('[data-row]').dataset.row,j=i+(d.rowcmd==='up'?-1:1);if(d.rowcmd==='del'&&t.rows.length>1)t.rows.splice(i,1);else if(d.rowcmd!=='del'&&t.rows[j])[t.rows[i],t.rows[j]]=[t.rows[j],t.rows[i]]}
+ if(d.cmd==='row'&&t.rows.length<50)t.rows.push(R('tree',1,55));
+ if(d.cmd==='copy'&&tracks.length<12){tracks.splice(selected+1,0,{...clone(t),name:t.name+' copy'});selected++}
+ if(d.cmd==='delete'&&tracks.length>1){tracks.splice(selected,1);selected=Math.max(0,selected-1)}
+ if(d.pattern||d.rowcmd||d.cmd)renderUI();
+};
+$('addTrack').onclick=()=>{if(tracks.length>=12){announce('This preview supports up to 12 tracks.');return}tracks.push(T('New layer','ground',6,'right',80,1,[R('tree',1,50)]));selected=tracks.length-1;renderUI()};
+$('demo').onclick=()=>{tracks=demo();selected=2;pos=0;play(false);renderUI();announce('Airport arrangement restored. Imported assets are still in the bin.')};
+$('play').onclick=()=>{if(pos>=end)pos=0;play(!playing)};$('rewind').onclick=()=>{pos=0;updateMeter()};$('seek').oninput=e=>{play(false);pos=+e.target.value;updateMeter()};
+$('speed').oninput=()=>{$('speedVal').value=$('speed').value+'×'};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest('input,button,select,textarea')){e.preventDefault();$('play').click()}});
+function polygon(points,fill){G.beginPath();for(let i=0;i<points.length;i++)i?G.lineTo(...points[i]):G.moveTo(...points[i]);G.closePath();G.fillStyle=fill;G.fill()}
+function stamp(a,h){
+ const im=cache.get(a.id);if(im){const w=(im.naturalWidth||im.width)/(im.naturalHeight||im.height)*h;G.drawImage(im,-w/2,-h,w,h);return}
+ const rect=(x,y,w,h,c)=>{G.fillStyle=c;G.fillRect(x,y,w,h)};
+ G.save();G.scale(h/70,h/70);
+ switch(a.id){
+ case 'tree':rect(-4,-22,8,22,'#5b3e27');polygon([[-23,-13],[0,-70],[24,-13]],'#355546');polygon([[0,-67],[22,-15],[0,-15]],'#587756');break;
+ case 'trailer':rect(-41,-45,82,35,'#efe2b6');rect(-38,-25,76,8,'#b84e3d');rect(-25,-40,19,12,'#465854');rect(12,-40,13,25,'#637672');rect(-26,-11,13,11,'#202924');rect(16,-11,13,11,'#202924');break;
+ case 'tower':rect(-11,-49,22,49,'#d1c4a8');rect(2,-48,9,48,'#a9987d');polygon([[-19,-54],[-25,-66],[25,-66],[19,-54]],'#2c4246');rect(-28,-69,56,4,'#dfb068');rect(4,-76,3,8,'#405652');break;
+ case 'light':rect(-9,-32,18,32,'#243537');rect(-13,-57,26,29,'#ffcc62');rect(-6,-60,12,28,'#fff4ae');break;
+ case 'sign':rect(-21,-24,4,24,'#29342f');rect(17,-24,4,24,'#29342f');rect(-37,-66,74,44,'#252f27');rect(-34,-63,68,37,'#f7c456');polygon([[-18,-44],[-4,-56],[-4,-48],[24,-48],[24,-40],[-4,-40],[-4,-32]],'#222820');break;
+ case 'flash':polygon([[-8,0],[0,-70],[8,0]],'#efd59a');break;
+ case 'hill':polygon([[-100,0],[-60,-33],[-12,-63],[10,-48],[46,-60],[100,0]],'#7b8a72');break;
+ case 'cloud':G.fillStyle='#dae6dd';G.beginPath();G.ellipse(-27,-28,29,13,0,0,7);G.ellipse(4,-33,31,18,0,0,7);G.ellipse(35,-25,32,12,0,0,7);G.fill();break;
+ default:rect(-17,-55,34,55,a.c);
+ }
+ G.restore();
+}
+function draw(){
+ const sky=G.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#476f80');sky.addColorStop(.45,'#e1bb7e');sky.addColorStop(1,'#7a7b55');
+ G.fillStyle=sky;G.fillRect(0,0,W,H);
+ const side=$('camera').value==='side', base=side?H*.73:H*.32,cx=W*.5;
+ G.fillStyle='#687956';G.fillRect(0,base,W,H-base);
+ const ground=[];
+ tracks.forEach((t,i)=>{
+  const s=schedule[i],speed=t.weight;
+  if(t.mode==='sky'){
+   const strip=1600;
+   for(const n of s.slice(0,40)){const a=asset(n.id);if(!a)continue;
+    const x=mod(n.x-pos*speed*.12+n.i*119,strip)-260;
+    if(x>-130&&x<W+130){G.save();G.translate(x,a.id==='hill'?base+3:base*(.5+n.i%3*.12));G.globalAlpha=a.id==='hill'?.76:.65;stamp(a,a.id==='hill'?83:36);G.restore()}
+   }return;
+  }
+  const spread=side?(speed*.12+.55):(1+Math.sqrt(speed)*.16);
+  const visible=side?1100/spread:520/spread;
+  for(const n of s){
+   const d=n.x-pos;if(d<-(side?120:24)||d>visible)continue;
+   const a=asset(n.id);if(!a)continue;
+   const far=side?0:Math.max(0,d),q=side?1:130/(130+far*spread);
+   const signs=t.side==='both'?[-1,1]:[t.side==='left'?-1:t.side==='right'?1:n.i%2?1:-1];
+   for(const v of signs){const y=side?base+(v<0?-22:14)+i*3:base+q*(H-base+36)+(d<0?-d*2.8:0);
+    const x=side?180+d*spread:cx+v*(75+(speed>=24?260:350)*q);
+    ground.push({x,y,h:a.extent*(side?1.1:q*(a.kind==='builtin'?1.85:1.7)),a,far})
+   }
+  }
+ });
+ if(side){G.fillStyle='#384447';G.fillRect(0,base-8,W,70);G.strokeStyle='#e9d6a0';G.setLineDash([28,30]);G.lineDashOffset=-pos*2;G.beginPath();G.moveTo(0,base+34);G.lineTo(W,base+34);G.stroke();G.setLineDash([])}
+ else{
+  polygon([[cx-25,base],[cx+25,base],[W-75,H],[75,H]],'#384447');
+  polygon([[cx-29,base],[cx-25,base],[75,H],[60,H]],'#cfbf94');polygon([[cx+25,base],[cx+29,base],[W-60,H],[W-75,H]],'#cfbf94');
+  const yy=d=>base+130/(130+d*1.8)*(H-base+25);
+  for(let d=mod(-pos,34);d<620;d+=34){const y1=yy(d+12),y2=yy(d),w1=2+(y1-base)*.021,w2=2+(y2-base)*.021;polygon([[cx-w1,y1],[cx+w1,y1],[cx+w2,y2],[cx-w2,y2]],'#eadfc0')}
+ }
+ ground.sort((a,b)=>b.far-a.far||a.y-b.y).forEach(o=>{G.save();G.translate(o.x,o.y);G.fillStyle='#1b22194d';G.beginPath();G.ellipse(o.h*.11,1,Math.max(2,o.h*.36),Math.max(1,o.h*.09),-.14,0,7);G.fill();stamp(o.a,o.h);G.restore()});
+ G.fillStyle='#121a19d9';G.fillRect(15,14,207,30);G.fillStyle='#edefce';G.font='12px monospace';G.fillText(side?'CAM B // SIDE SCROLL':'CAM A // RUNWAY APPROACH',24,33);
+}
+let meterTime=0;
+function frame(ts){if(playing){if(last)pos+=Math.min(.075,(ts-last)/1000)*52*+$('speed').value;if(pos>=end){if($('loop').checked)pos=mod(pos,end);else{pos=end;play(false)}}if(ts-meterTime>45){updateMeter();meterTime=ts}}last=ts;draw();requestAnimationFrame(frame)}
+function triangles(bytes,ext){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength), f=new TextDecoder(), out=[];
+ function add(a,b,c){if(out.length<12000&&[...a,...b,...c].every(Number.isFinite))out.push([a,b,c])}
+ if(ext==='obj'){
+  const vv=[];for(const l of f.decode(bytes).split(/\r?\n/)){const [k,...v]=l.trim().split(/\s+/);
+   if(k==='v')vv.push(v.slice(0,3).map(Number));
+   if(k==='f'){const a=v.map(z=>parseInt(z,10)).map(n=>vv[n<0?vv.length+n:n-1]);for(let i=2;i<a.length;i++)if(a[0]?.length===3&&a[i-1]?.length===3&&a[i]?.length===3)add(a[0],a[i-1],a[i]);}
+  }
+ }else if(ext==='stl'){
+  if(bytes.length>=84&&84+view.getUint32(80,true)*50===bytes.length){
+   const n=view.getUint32(80,true), stride=Math.max(1,Math.ceil(n/12000));
+   for(let j=0;j<n;j+=stride){const x=84+j*50+12;const v=i=>[0,4,8].map(k=>view.getFloat32(x+i*12+k,true));add(v(0),v(1),v(2))}
+  } else {
+   const v=[];for(const m of f.decode(bytes).matchAll(/vertex\s+([-+.\deE]+)\s+([-+.\deE]+)\s+([-+.\deE]+)/gi)){v.push(m.slice(1).map(Number));if(v.length===3){add(...v);v.length=0}}
+  }
+ } else if(ext==='glb'){
+  if(bytes.length<20||view.getUint32(0,true)!==0x46546c67||view.getUint32(4,true)!==2)throw Error('Expected a GLB version 2 file.');
+  let j,bin;for(let k=12;k+8<=bytes.length;){const n=view.getUint32(k,true),tag=view.getUint32(k+4,true);if(k+8+n>bytes.length)throw Error('Truncated GLB chunk.');if(tag===0x4e4f534a)j=JSON.parse(f.decode(bytes.subarray(k+8,k+8+n)).trim());if(tag===0x004e4942)bin=new DataView(bytes.buffer,bytes.byteOffset+k+8,n);k+=8+n}
+  if(!j||!bin)throw Error('GLB must contain its mesh buffer.');
+  const read=(idx,items)=>{const a=j.accessors?.[idx],b=j.bufferViews?.[a?.bufferView],rates={5121:1,5123:2,5125:4,5126:4},sz=rates[a?.componentType];if(!b||!sz||b.buffer!==0||a.sparse||a.type!==(items===3?'VEC3':'SCALAR'))throw Error('Unsupported GLB accessor; try an OBJ export.');
+   const get={5121:'getUint8',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}[a.componentType],start=(b.byteOffset??0)+(a.byteOffset??0),stride=b.byteStride??sz*items;
+   if(a.count>300000||start<0||start+(a.count-1)*stride+items*sz>bin.byteLength)throw Error('Invalid or oversized GLB mesh.');
+   return {n:a.count,at:i=>{if(i<0||i>=a.count)throw Error('Invalid GLB indices.');return Array.from({length:items},(_,k)=>bin[get](start+i*stride+k*sz,true));}};
+  };
+  for(const mesh of j.meshes??[])for(const p of mesh.primitives??[]){if((p.mode??4)!==4||p.extensions?.KHR_draco_mesh_compression||p.attributes?.POSITION==null)continue;
+   const v=read(p.attributes.POSITION,3),ix=p.indices!=null?read(p.indices,1):null,n=ix?.n??v.n;
+   const get=i=>v.at(ix?ix.at(i)[0]:i);
+   for(let i=0;i+2<n&&out.length<12000;i+=3*Math.max(1,Math.ceil(n/36000)))add(get(i),get(i+1),get(i+2));
+  }
+ }
+ if(!out.length)throw Error('No supported triangles found.');
+ return out;
+}
+function meshImage(bytes,ext){
+ const t=triangles(bytes,ext), u=t.flat(), vMin=Array.from({length:3},(_,i)=>u.reduce((c,v)=>Math.min(c,v[i]),Infinity)),vMax=Array.from({length:3},(_,i)=>u.reduce((c,v)=>Math.max(c,v[i]),-Infinity));
+ const cx=(vMin[0]+vMax[0])/2,cy=(vMin[1]+vMax[1])/2,cz=(vMin[2]+vMax[2])/2;
+ const project=([x,y,z])=>{x-=cx;y-=cy;z-=cz;if(ext==='stl')[y,z]=[z,-y];return [.82*x-.57*z,-.95*y+.22*x+.31*z,.54*x+.38*y+.75*z]};
+ const f=t.map(k=>k.map(project)), pts=f.flat(), minX=pts.reduce((m,p)=>Math.min(m,p[0]),Infinity), maxX=pts.reduce((m,p)=>Math.max(m,p[0]),-Infinity),minY=pts.reduce((m,p)=>Math.min(m,p[1]),Infinity),maxY=pts.reduce((m,p)=>Math.max(m,p[1]),-Infinity);
+ const s=228/Math.max(.001,maxX-minX,maxY-minY),cv=document.createElement('canvas');cv.width=Math.ceil((maxX-minX)*s+12);cv.height=Math.ceil((maxY-minY)*s+12);const g=cv.getContext('2d');
+ const z=a=>a.reduce((sum,p)=>sum+p[2],0);f.sort((a,b)=>z(a)-z(b));
+ for(const k of f){const [a,b,c]=k,u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]), n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;
+  const edge=Math.round(100+105*Math.abs((n[0]*.25+n[1]*.45+n[2]*.8)/l));g.beginPath();k.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](6+(x-minX)*s,6+(y-minY)*s));g.closePath();g.fillStyle='rgb('+edge+','+Math.min(245,edge+24)+','+Math.min(255,edge+36)+')';g.strokeStyle=g.fillStyle;g.lineWidth=.6;g.fill();g.stroke();
+ }
+ return cv;
+}
+const mime={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml'};
+const fileBytes=x=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(Error('Could not read file.'));r.readAsDataURL(x)});
+async function decode(a){
+ if(mime[a.ext])return new Promise((res,rej)=>{const im=new Image();im.onload=()=>im.naturalWidth>8192||im.naturalHeight>8192?rej(Error('Image dimensions exceed 8192 px.')):res(im);im.onerror=()=>rej(Error('Invalid image.'));im.src='data:'+mime[a.ext]+';base64,'+a.data});
+ return meshImage(Uint8Array.from(atob(a.data),c=>c.charCodeAt(0)),a.ext);
+}
+$('addAsset').onclick=()=>$('assetFile').click();
+$('assetFile').onchange=async e=>{
+ const notes=[];
+ for(const file of [...e.target.files])try{
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(!mime[ext]&&!['obj','stl','glb'].includes(ext))throw Error('Unsupported file type.');
+  if(file.size>maxFile)throw Error('8 MB per file limit.');
+  if(uploads().length>=40)throw Error('40 imported asset limit.');
+  if(uploads().reduce((n,a)=>n+a.data.length,0)+file.size*1.34>maxBundle-256000)throw Error('Scene asset limit reached.');
+  const a={id:uid(),name:file.name.slice(0,90),ext,kind:'file',data:await fileBytes(file),extent:35,c:color[uploads().length%color.length]};
+  cache.set(a.id,await decode(a));list.push(a);notes.push('Added '+a.name);
+ }catch(err){notes.push(file.name+': '+err.message)}
+ e.target.value='';renderUI();announce(notes.join(' · '));
+};
+function pack(){return {format:'parallax-organizer-5000',version:1,tracks,assets:uploads(),camera:$('camera').value,thrust:+$('speed').value,loop:$('loop').checked,length:manualEnd}}
+function unpack(o){
+ if(o?.format!=='parallax-organizer-5000'||o.version!==1||!Array.isArray(o.tracks)||!o.tracks.length||o.tracks.length>12)throw Error('Not a supported scene JSON.');
+ const incoming=Array.isArray(o.assets)?o.assets:[], ids=new Set(builtins.map(a=>a.id));if(incoming.length>40)throw Error('Too many assets.');
+ const incomingAssets=incoming.map((a,i)=>{
+  if(typeof a.id!=='string'||!/^[-\w]{1,70}$/.test(a.id)||ids.has(a.id)||(!mime[a.ext]&&!['obj','stl','glb'].includes(a.ext))||typeof a.data!=='string'||a.data.length>Math.ceil(maxFile/3)*4||!/^[A-Za-z0-9+/=]+$/.test(a.data))throw Error('Invalid embedded asset.');
+  ids.add(a.id);return {id:a.id,name:String(a.name??'Asset').slice(0,90),kind:'file',ext:a.ext,data:a.data,extent:int(a.extent,8,200,35),c:color[i%color.length]};
+ });
+ const next=o.tracks.map(t=>{
+  if(!Array.isArray(t.rows)||!t.rows.length||t.rows.length>50)throw Error('Invalid asset runs.');
+  return T(String(t.name??'Track').slice(0,60),t.mode==='sky'?'sky':'ground',cap(t.weight,0,96,6),['left','right','both','alternate'].includes(t.side)?t.side:'left',int(t.offset,0,50000,0),int(t.repeat,1,40,1),
+   t.rows.map(r=>{if(!ids.has(r.id))throw Error('Asset is missing from the scene: '+r.id);return R(r.id,int(r.count,1,100,1),int(r.gap,1,10000,50))}));
+ });
+ return [next,incomingAssets];
+}
+$('save').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify(pack(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.download='parallax-scene.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);announce('Scene exported with its embedded files.');
+};
+async function applyScene(o){
+ const [next,newAssets]=unpack(o), imgs=await Promise.all(newAssets.map(decode));
+ cache.clear();newAssets.forEach((a,i)=>cache.set(a.id,imgs[i]));list=[...clone(builtins),...newAssets];tracks=next;pos=0;selected=0;play(false);
+ $('camera').value=o.camera==='side'?'side':'forward';$('speed').value=cap(o.thrust,.2,4,1);$('speed').oninput();$('loop').checked=o.loop!==false;manualEnd=int(o.length,0,150000,0);$('length').value=manualEnd;renderUI();announce('Scene and embedded assets loaded.');
+}
+const airportStarter={"format":"parallax-organizer-5000","version":1,"tracks":[{"name":"Horizon","mode":"sky","weight":1,"side":"both","offset":0,"repeat":2,"rows":[{"id":"hill","count":3,"gap":280}]},{"name":"Cloud ribbons","mode":"sky","weight":2,"side":"both","offset":90,"repeat":1,"rows":[{"id":"airport-cloud-strip","count":3,"gap":440}]},{"name":"Terminal and hangars","mode":"ground","weight":6,"side":"left","offset":155,"repeat":1,"rows":[{"id":"airport-terminal","count":1,"gap":170},{"id":"airport-hangar-a","count":1,"gap":105},{"id":"airport-hangar-b","count":1,"gap":105},{"id":"airport-hangar-a","count":1,"gap":150}]},{"name":"Tower and windsock","mode":"ground","weight":6,"side":"right","offset":690,"repeat":1,"rows":[{"id":"airport-taxi-arrow","count":1,"gap":135},{"id":"airport-tower","count":1,"gap":120},{"id":"airport-windsock","count":1,"gap":80}]},{"name":"Five blue, one amber","mode":"ground","weight":32,"side":"both","offset":30,"repeat":5,"rows":[{"id":"airport-light-a","count":5,"gap":42},{"id":"airport-light-b","count":1,"gap":42}]},{"name":"Near flashes","mode":"ground","weight":64,"side":"alternate","offset":115,"repeat":3,"rows":[{"id":"flash","count":3,"gap":145}]}],"assets":[{"id":"airport-cloud-strip","name":"cloud-strip","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjZThkOWMyIiBkPSJNMCA2NGgzMHExMi0zMCA1MC0yMCAyMi0zOCA3MC0xNCAyOC0xNCA1NCAxN2gzNnYyM0gweiIvPjwvc3ZnPg==","extent":35,"c":"#deb77a"},{"id":"airport-terminal","name":"terminal","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjODY4NDg4IiBkPSJNMTQgOTVWNDBoMTU4bDM1IDIxdjM0eiIvPjxwYXRoIGZpbGw9IiM5NmM2Y2IiIGQ9Ik0yMSA1MmgxNTF2MjJIMjF6Ii8+PC9zdmc+","extent":90,"c":"#deb77a"},{"id":"airport-hangar-a","name":"hangar-a","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjOWY5Mzc3IiBkPSJNMzggOTVWNDlsODItMzIgNzQgMzJ2NDZ6Ii8+PHBhdGggZmlsbD0iIzQ3NDc0MiIgZD0iTTYzIDU1aDEwNXY0MEg2M3oiLz48L3N2Zz4=","extent":68,"c":"#deb77a"},{"id":"airport-hangar-b","name":"hangar-b","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjNzU4NjhhIiBkPSJNNDEgOTVWNTRxNzctNjUgMTUxIDB2NDF6Ii8+PHBhdGggZmlsbD0iIzMwMzk0MiIgZD0iTTcyIDU1aDg5djQwSDcyeiIvPjwvc3ZnPg==","extent":68,"c":"#deb77a"},{"id":"airport-tower","name":"tower","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjYWU5ZjdlIiBkPSJNMTA0IDk1VjM5aDMzdjU2eiIvPjxwYXRoIGZpbGw9IiM0MzcyN2MiIGQ9Ik03NyAyMmg4NGwtMTAgMjJIODZ6Ii8+PHBhdGggc3Ryb2tlPSIjNDU0ZDUwIiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik0xMTMgMjJWNSIvPjwvc3ZnPg==","extent":105,"c":"#deb77a"},{"id":"airport-windsock","name":"windsock","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBzdHJva2U9IiM4MDkyOTMiIHN0cm9rZS13aWR0aD0iNSIgZD0iTTkxIDk0VjIyIi8+PHBhdGggZmlsbD0iI2RkNzEzZiIgZD0iTTkxIDIybDcwIDEyLTQgMTUtNjYtOXoiLz48cGF0aCBmaWxsPSIjZjZlZGUwIiBkPSJNMTEwIDI1bDEyIDItNCAxNy0xMi0yem0yNSA0bDExIDItNCAxNi0xMS0yeiIvPjwvc3ZnPg==","extent":66,"c":"#deb77a"},{"id":"airport-light-a","name":"light-a","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBzdHJva2U9IiMzZDRiNTUiIHN0cm9rZS13aWR0aD0iMTIiIGQ9Ik0xMjAgODhWNTMiLz48cmVjdCB4PSIxMDQiIHk9IjM2IiB3aWR0aD0iMzIiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjNzBkYWY2Ii8+PC9zdmc+","extent":22,"c":"#deb77a"},{"id":"airport-light-b","name":"light-b","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBzdHJva2U9IiMzZDRiNTUiIHN0cm9rZS13aWR0aD0iMTIiIGQ9Ik0xMjAgODhWNTMiLz48cmVjdCB4PSIxMDQiIHk9IjM2IiB3aWR0aD0iMzIiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjZmZjNDViIi8+PC9zdmc+","extent":22,"c":"#deb77a"},{"id":"airport-taxi-arrow","name":"sign","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjMjkyYzJjIiBzdHJva2U9IiNmZmNkNTUiIHN0cm9rZS13aWR0aD0iNCIgZD0iTTY0IDQ5aDEwOXY0NEg2NHoiLz48cGF0aCBzdHJva2U9IiNmZmNkNTUiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgZD0iTTg2IDcxaDYxbS0xOC0xMyAxOCAxMy0xOCAxMyIvPjwvc3ZnPg==","extent":35,"c":"#deb77a"}],"camera":"forward","thrust":1.5,"loop":true,"length":1320};
+$('starter').onclick=async()=>{try{await applyScene(airportStarter);announce('Airport Runway 01 loaded.');}catch(err){announce('Scene unchanged: '+err.message)}};
+$('load').onclick=()=>$('sceneFile').click();
+$('sceneFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
+ if(f.size>maxBundle)throw Error('Scene JSON exceeds 28 MB.');
+ await applyScene(JSON.parse(await f.text()));
+ }catch(err){announce('Scene unchanged: '+err.message)}finally{e.target.value=''}
+};
+$('length').onchange=e=>{manualEnd=int(e.target.value,0,150000,0);e.target.value=manualEnd;renderUI()};
+renderUI();requestAnimationFrame(frame);
+</script></body></html>
