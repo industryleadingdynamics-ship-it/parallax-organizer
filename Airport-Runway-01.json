@@ -1,0 +1,213 @@
+{
+  "format": "parallax-organizer-5000",
+  "version": 1,
+  "tracks": [
+    {
+      "name": "Horizon",
+      "mode": "sky",
+      "weight": 1,
+      "side": "both",
+      "offset": 0,
+      "repeat": 2,
+      "rows": [
+        {
+          "id": "hill",
+          "count": 3,
+          "gap": 280
+        }
+      ]
+    },
+    {
+      "name": "Cloud ribbons",
+      "mode": "sky",
+      "weight": 2,
+      "side": "both",
+      "offset": 90,
+      "repeat": 1,
+      "rows": [
+        {
+          "id": "airport-cloud-strip",
+          "count": 3,
+          "gap": 440
+        }
+      ]
+    },
+    {
+      "name": "Terminal and hangars",
+      "mode": "ground",
+      "weight": 6,
+      "side": "left",
+      "offset": 155,
+      "repeat": 1,
+      "rows": [
+        {
+          "id": "airport-terminal",
+          "count": 1,
+          "gap": 170
+        },
+        {
+          "id": "airport-hangar-a",
+          "count": 1,
+          "gap": 105
+        },
+        {
+          "id": "airport-hangar-b",
+          "count": 1,
+          "gap": 105
+        },
+        {
+          "id": "airport-hangar-a",
+          "count": 1,
+          "gap": 150
+        }
+      ]
+    },
+    {
+      "name": "Tower and windsock",
+      "mode": "ground",
+      "weight": 6,
+      "side": "right",
+      "offset": 690,
+      "repeat": 1,
+      "rows": [
+        {
+          "id": "airport-taxi-arrow",
+          "count": 1,
+          "gap": 135
+        },
+        {
+          "id": "airport-tower",
+          "count": 1,
+          "gap": 120
+        },
+        {
+          "id": "airport-windsock",
+          "count": 1,
+          "gap": 80
+        }
+      ]
+    },
+    {
+      "name": "Five blue, one amber",
+      "mode": "ground",
+      "weight": 32,
+      "side": "both",
+      "offset": 30,
+      "repeat": 5,
+      "rows": [
+        {
+          "id": "airport-light-a",
+          "count": 5,
+          "gap": 42
+        },
+        {
+          "id": "airport-light-b",
+          "count": 1,
+          "gap": 42
+        }
+      ]
+    },
+    {
+      "name": "Near flashes",
+      "mode": "ground",
+      "weight": 64,
+      "side": "alternate",
+      "offset": 115,
+      "repeat": 3,
+      "rows": [
+        {
+          "id": "flash",
+          "count": 3,
+          "gap": 145
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "airport-cloud-strip",
+      "name": "cloud-strip",
+      "kind": "file",
+      "ext": "svg",
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjZThkOWMyIiBkPSJNMCA2NGgzMHExMi0zMCA1MC0yMCAyMi0zOCA3MC0xNCAyOC0xNCA1NCAxN2gzNnYyM0gweiIvPjwvc3ZnPg==",
+      "extent": 35,
+      "c": "#deb77a"
+    },
+    {
+      "id": "airport-terminal",
+      "name": "terminal",
+      "kind": "file",
+      "ext": "svg",
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjODY4NDg4IiBkPSJNMTQgOTVWNDBoMTU4bDM1IDIxdjM0eiIvPjxwYXRoIGZpbGw9IiM5NmM2Y2IiIGQ9Ik0yMSA1MmgxNTF2MjJIMjF6Ii8+PC9zdmc+",
+      "extent": 90,
+      "c": "#deb77a"
+    },
+    {
+      "id": "airport-hangar-a",
+      "name": "hangar-a",
+      "kind": "file",
+      "ext": "svg",
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjOWY5Mzc3IiBkPSJNMzggOTVWNDlsODItMzIgNzQgMzJ2NDZ6Ii8+PHBhdGggZmlsbD0iIzQ3NDc0MiIgZD0iTTYzIDU1aDEwNXY0MEg2M3oiLz48L3N2Zz4=",
+      "extent": 68,
+      "c": "#deb77a"
+    },
+    {
+      "id": "airport-hangar-b",
+      "name": "hangar-b",
+      "kind": "file",
+      "ext": "svg",
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjNzU4NjhhIiBkPSJNNDEgOTVWNTRxNzctNjUgMTUxIDB2NDF6Ii8+PHBhdGggZmlsbD0iIzMwMzk0MiIgZD0iTTcyIDU1aDg5djQwSDcyeiIvPjwvc3ZnPg==",
+      "extent": 68,
+      "c": "#deb77a"
+    },
+    {
+      "id": "airport-tower",
+      "name": "tower",
+      "kind": "file",
+      "ext": "svg",
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjYWU5ZjdlIiBkPSJNMTA0IDk1VjM5aDMzdjU2eiIvPjxwYXRoIGZpbGw9IiM0MzcyN2MiIGQ9Ik03NyAyMmg4NGwtMTAgMjJIODZ6Ii8+PHBhdGggc3Ryb2tlPSIjNDU0ZDUwIiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik0xMTMgMjJWNSIvPjwvc3ZnPg==",
+      "extent": 105,
+      "c": "#deb77a"
+    },
+    {
+      "id": "airport-windsock",
+      "name": "windsock",
+      "kind": "file",
+      "ext": "svg",
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBzdHJva2U9IiM4MDkyOTMiIHN0cm9rZS13aWR0aD0iNSIgZD0iTTkxIDk0VjIyIi8+PHBhdGggZmlsbD0iI2RkNzEzZiIgZD0iTTkxIDIybDcwIDEyLTQgMTUtNjYtOXoiLz48cGF0aCBmaWxsPSIjZjZlZGUwIiBkPSJNMTEwIDI1bDEyIDItNCAxNy0xMi0yem0yNSA0bDExIDItNCAxNi0xMS0yeiIvPjwvc3ZnPg==",
+      "extent": 66,
+      "c": "#deb77a"
+    },
+    {
+      "id": "airport-light-a",
+      "name": "light-a",
+      "kind": "file",
+      "ext": "svg",
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBzdHJva2U9IiMzZDRiNTUiIHN0cm9rZS13aWR0aD0iMTIiIGQ9Ik0xMjAgODhWNTMiLz48cmVjdCB4PSIxMDQiIHk9IjM2IiB3aWR0aD0iMzIiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjNzBkYWY2Ii8+PC9zdmc+",
+      "extent": 22,
+      "c": "#deb77a"
+    },
+    {
+      "id": "airport-light-b",
+      "name": "light-b",
+      "kind": "file",
+      "ext": "svg",
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBzdHJva2U9IiMzZDRiNTUiIHN0cm9rZS13aWR0aD0iMTIiIGQ9Ik0xMjAgODhWNTMiLz48cmVjdCB4PSIxMDQiIHk9IjM2IiB3aWR0aD0iMzIiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjZmZjNDViIi8+PC9zdmc+",
+      "extent": 22,
+      "c": "#deb77a"
+    },
+    {
+      "id": "airport-taxi-arrow",
+      "name": "sign",
+      "kind": "file",
+      "ext": "svg",
+      "data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjMjkyYzJjIiBzdHJva2U9IiNmZmNkNTUiIHN0cm9rZS13aWR0aD0iNCIgZD0iTTY0IDQ5aDEwOXY0NEg2NHoiLz48cGF0aCBzdHJva2U9IiNmZmNkNTUiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgZD0iTTg2IDcxaDYxbS0xOC0xMyAxOCAxMy0xOCAxMyIvPjwvc3ZnPg==",
+      "extent": 35,
+      "c": "#deb77a"
+    }
+  ],
+  "camera": "forward",
+  "thrust": 1.5,
+  "loop": true,
+  "length": 1320
+}
