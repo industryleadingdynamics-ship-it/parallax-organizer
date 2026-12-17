@@ -6,7 +6,7 @@
 <header><div><div class="eyebrow">Runway Motion Lab · Offline preview</div><h1>Parallax Organizer 5000</h1></div><div class="bar"><button id="demo">Reset airport demo</button><button id="save">Export scene</button><button id="load">Import scene</button><button id="starter">Load Airport Starter</button><a href="Airport-Runway-01.json" download>Download starter JSON</a><input hidden id="sceneFile" type="file" accept=".json,application/json"></div></header>
 <main class="grid"><div>
 <section class="box viewport"><canvas id="view" width="1000" height="380" aria-label="Animated preview of scenery"></canvas>
-<div class="bar controls transport"><button class="primary" id="play">▶ Play</button><button id="rewind">↶ Start</button><label>Thrust <input id="speed" type="range" min=".2" max="4" step=".1" value="1"><output id="speedVal">1×</output></label><label><select id="camera" aria-label="Preview camera"><option value="forward">Runway · forward</option><option value="side">Side scroll</option></select></label><label><input id="loop" type="checkbox" checked> Loop</label></div>
+<div class="bar controls transport"><button class="primary" id="play">▶ Play</button><button id="rewind">↶ Start</button><label>Thrust <input id="speed" type="range" min=".2" max="4" step=".1" value="1"><output id="speedVal">1×</output></label><label><select id="camera" aria-label="Preview camera"><option value="forward">Runway · forward</option><option value="side">Side scroll</option><option value="overhead">Overhead flyover</option></select></label><label><input id="loop" type="checkbox" checked> Loop</label></div>
 <div class="bar controls"><input id="seek" type="range" min="0" value="0" max="1000" step=".1" aria-label="Scrub scene distance"><output class="mono" id="meter">0 u</output></div></section>
 <section class="box"><div class="head"><div><div class="eyebrow">01 / Score</div><h2>Scenery tracks</h2></div><button id="addTrack">+ Track</button></div><div class="bar"><label>Scene length (0 = auto) <input id="length" type="number" min="0" max="150000" value="0" style="width:92px"></label></div><div class="hint">Left to right is distance. Each tick is a prop. Select a track to edit it; click its strip to scrub.</div><div id="timeline" class="timeline"></div><div id="cue" class="legend muted"></div></section>
 </div><div>
@@ -108,7 +108,59 @@ function stamp(a,h){
  }
  G.restore();
 }
+function drawFlyover(){
+ const cx=W/2, pilotY=H*.73, scale=.95, road=170;
+ const scroll=pos*scale;
+ const shade=G.createLinearGradient(0,0,W,0);
+ shade.addColorStop(0,'#495f46');shade.addColorStop(.5,'#667454');shade.addColorStop(1,'#445d47');
+ G.fillStyle=shade;G.fillRect(0,0,W,H);
+ // Ground texture and runway share one world scroll. The aircraft stays fixed.
+ G.fillStyle='#78866536';
+ for(let k=0;k<6;k++){
+  const x=35+k*(W-70)/5;
+  for(let y=mod(scroll+k*53,150)-150;y<H;y+=150)G.fillRect(x,y,48+(k%3)*21,47);
+ }
+ G.fillStyle='#a39d7d';G.fillRect(cx-road/2-8,0,road+16,H);
+ G.fillStyle='#3e494e';G.fillRect(cx-road/2,0,road,H);
+ G.fillStyle='#d3cdb2';G.fillRect(cx-road/2+9,0,2,H);G.fillRect(cx+road/2-11,0,2,H);
+ for(let y=mod(scroll,62)-62;y<H;y+=62)G.fillRect(cx-2,y,4,25);
+ const props=[],clouds=[];
+ tracks.forEach((t,i)=>{
+  const lane=['left','right','both','alternate'].includes(t.side)?t.side:'left';
+  for(const n of schedule[i]){
+   const a=asset(n.id);if(!a)continue;
+   if(t.mode==='sky'&&a.id!=='hill'){
+    const travel=pos*Math.min(1.2,.30+t.weight*.055),y=mod(n.x*.75+travel+n.i*87,H+250)-120;
+    const x=mod(n.x*1.6+n.i*169+83,W+170)-75;
+    if(y>-80&&y<H+75)clouds.push({a,x,y,h:Math.min(52,Math.max(22,a.extent*.47))});
+    if(n.i>=28)break;continue;
+   }
+   const y=pilotY+(pos-n.x)*scale;
+   if(y < -92 || y > H+92)continue;
+   const d=t.mode==='sky'?224:t.weight>=48?91:t.weight>=20?113:164+(i%3)*29;
+   const sides=lane==='both'?[-1,1]:[lane==='left'?-1:lane==='right'?1:n.i%2?1:-1];
+   for(const v of sides)props.push({a,x:cx+v*d,y,h:Math.min(t.mode==='sky'?64:80,Math.max(12,a.extent*.68))});
+  }
+ });
+ props.sort((a,b)=>a.y-b.y);
+ for(const {a,x,y,h} of props){
+  G.save();G.translate(x,y);
+  if(a.id==='light'||/light-[ab]$/.test(a.id)){
+   G.fillStyle=a.id.endsWith('-a')?'#70daf6':'#ffc45b';G.beginPath();G.arc(0,0,4.7,0,7);G.fill();
+  } else {
+   G.fillStyle='#14241f55';G.beginPath();G.ellipse(5,4,Math.max(5,h*.31),Math.max(3,h*.13),0,0,7);G.fill();
+   G.translate(0,h*.44);stamp(a,h);
+  }
+  G.restore();
+ }
+ for(const {a,x,y,h} of clouds){G.save();G.translate(x,y);G.globalAlpha=.36;stamp(a,h);G.restore()}
+ // A small plan-view marker makes it clear this view flies over the scene.
+ const plane=(x,y,c)=>{G.save();G.translate(x,y);polygon([[0,-23],[4,-12],[5,-3],[24,5],[24,10],[5,7],[4,16],[11,21],[11,24],[0,20],[-11,24],[-11,21],[-4,16],[-5,7],[-24,10],[-24,5],[-5,-3],[-4,-12]],c);G.restore()};
+ plane(cx+9,pilotY+10,'#18231f80');plane(cx,pilotY,'#f7eacc');G.fillStyle='#76a1a7';G.fillRect(cx-2,pilotY-11,4,10);
+ G.fillStyle='#121a19d9';G.fillRect(15,14,215,30);G.fillStyle='#edefce';G.font='12px monospace';G.fillText('CAM C // OVERHEAD FLYOVER',24,33);
+}
 function draw(){
+ if($('camera').value==='overhead'){drawFlyover();return}
  const sky=G.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#476f80');sky.addColorStop(.45,'#e1bb7e');sky.addColorStop(1,'#7a7b55');
  G.fillStyle=sky;G.fillRect(0,0,W,H);
  const side=$('camera').value==='side', base=side?H*.73:H*.32,cx=W*.5;
@@ -234,7 +286,7 @@ $('save').onclick=()=>{
 async function applyScene(o){
  const [next,newAssets]=unpack(o), imgs=await Promise.all(newAssets.map(decode));
  cache.clear();newAssets.forEach((a,i)=>cache.set(a.id,imgs[i]));list=[...clone(builtins),...newAssets];tracks=next;pos=0;selected=0;play(false);
- $('camera').value=o.camera==='side'?'side':'forward';$('speed').value=cap(o.thrust,.2,4,1);$('speed').oninput();$('loop').checked=o.loop!==false;manualEnd=int(o.length,0,150000,0);$('length').value=manualEnd;renderUI();announce('Scene and embedded assets loaded.');
+ $('camera').value=['side','overhead'].includes(o.camera)?o.camera:'forward';$('speed').value=cap(o.thrust,.2,4,1);$('speed').oninput();$('loop').checked=o.loop!==false;manualEnd=int(o.length,0,150000,0);$('length').value=manualEnd;renderUI();announce('Scene and embedded assets loaded.');
 }
 const airportStarter={"format":"parallax-organizer-5000","version":1,"tracks":[{"name":"Horizon","mode":"sky","weight":1,"side":"both","offset":0,"repeat":2,"rows":[{"id":"hill","count":3,"gap":280}]},{"name":"Cloud ribbons","mode":"sky","weight":2,"side":"both","offset":90,"repeat":1,"rows":[{"id":"airport-cloud-strip","count":3,"gap":440}]},{"name":"Terminal and hangars","mode":"ground","weight":6,"side":"left","offset":155,"repeat":1,"rows":[{"id":"airport-terminal","count":1,"gap":170},{"id":"airport-hangar-a","count":1,"gap":105},{"id":"airport-hangar-b","count":1,"gap":105},{"id":"airport-hangar-a","count":1,"gap":150}]},{"name":"Tower and windsock","mode":"ground","weight":6,"side":"right","offset":690,"repeat":1,"rows":[{"id":"airport-taxi-arrow","count":1,"gap":135},{"id":"airport-tower","count":1,"gap":120},{"id":"airport-windsock","count":1,"gap":80}]},{"name":"Five blue, one amber","mode":"ground","weight":32,"side":"both","offset":30,"repeat":5,"rows":[{"id":"airport-light-a","count":5,"gap":42},{"id":"airport-light-b","count":1,"gap":42}]},{"name":"Near flashes","mode":"ground","weight":64,"side":"alternate","offset":115,"repeat":3,"rows":[{"id":"flash","count":3,"gap":145}]}],"assets":[{"id":"airport-cloud-strip","name":"cloud-strip","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjZThkOWMyIiBkPSJNMCA2NGgzMHExMi0zMCA1MC0yMCAyMi0zOCA3MC0xNCAyOC0xNCA1NCAxN2gzNnYyM0gweiIvPjwvc3ZnPg==","extent":35,"c":"#deb77a"},{"id":"airport-terminal","name":"terminal","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjODY4NDg4IiBkPSJNMTQgOTVWNDBoMTU4bDM1IDIxdjM0eiIvPjxwYXRoIGZpbGw9IiM5NmM2Y2IiIGQ9Ik0yMSA1MmgxNTF2MjJIMjF6Ii8+PC9zdmc+","extent":90,"c":"#deb77a"},{"id":"airport-hangar-a","name":"hangar-a","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjOWY5Mzc3IiBkPSJNMzggOTVWNDlsODItMzIgNzQgMzJ2NDZ6Ii8+PHBhdGggZmlsbD0iIzQ3NDc0MiIgZD0iTTYzIDU1aDEwNXY0MEg2M3oiLz48L3N2Zz4=","extent":68,"c":"#deb77a"},{"id":"airport-hangar-b","name":"hangar-b","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjNzU4NjhhIiBkPSJNNDEgOTVWNTRxNzctNjUgMTUxIDB2NDF6Ii8+PHBhdGggZmlsbD0iIzMwMzk0MiIgZD0iTTcyIDU1aDg5djQwSDcyeiIvPjwvc3ZnPg==","extent":68,"c":"#deb77a"},{"id":"airport-tower","name":"tower","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjYWU5ZjdlIiBkPSJNMTA0IDk1VjM5aDMzdjU2eiIvPjxwYXRoIGZpbGw9IiM0MzcyN2MiIGQ9Ik03NyAyMmg4NGwtMTAgMjJIODZ6Ii8+PHBhdGggc3Ryb2tlPSIjNDU0ZDUwIiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik0xMTMgMjJWNSIvPjwvc3ZnPg==","extent":105,"c":"#deb77a"},{"id":"airport-windsock","name":"windsock","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBzdHJva2U9IiM4MDkyOTMiIHN0cm9rZS13aWR0aD0iNSIgZD0iTTkxIDk0VjIyIi8+PHBhdGggZmlsbD0iI2RkNzEzZiIgZD0iTTkxIDIybDcwIDEyLTQgMTUtNjYtOXoiLz48cGF0aCBmaWxsPSIjZjZlZGUwIiBkPSJNMTEwIDI1bDEyIDItNCAxNy0xMi0yem0yNSA0bDExIDItNCAxNi0xMS0yeiIvPjwvc3ZnPg==","extent":66,"c":"#deb77a"},{"id":"airport-light-a","name":"light-a","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBzdHJva2U9IiMzZDRiNTUiIHN0cm9rZS13aWR0aD0iMTIiIGQ9Ik0xMjAgODhWNTMiLz48cmVjdCB4PSIxMDQiIHk9IjM2IiB3aWR0aD0iMzIiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjNzBkYWY2Ii8+PC9zdmc+","extent":22,"c":"#deb77a"},{"id":"airport-light-b","name":"light-b","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBzdHJva2U9IiMzZDRiNTUiIHN0cm9rZS13aWR0aD0iMTIiIGQ9Ik0xMjAgODhWNTMiLz48cmVjdCB4PSIxMDQiIHk9IjM2IiB3aWR0aD0iMzIiIGhlaWdodD0iMjQiIHJ4PSI0IiBmaWxsPSIjZmZjNDViIi8+PC9zdmc+","extent":22,"c":"#deb77a"},{"id":"airport-taxi-arrow","name":"sign","kind":"file","ext":"svg","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMTAwIj48cGF0aCBmaWxsPSIjMjkyYzJjIiBzdHJva2U9IiNmZmNkNTUiIHN0cm9rZS13aWR0aD0iNCIgZD0iTTY0IDQ5aDEwOXY0NEg2NHoiLz48cGF0aCBzdHJva2U9IiNmZmNkNTUiIHN0cm9rZS13aWR0aD0iNyIgZmlsbD0ibm9uZSIgZD0iTTg2IDcxaDYxbS0xOC0xMyAxOCAxMy0xOCAxMyIvPjwvc3ZnPg==","extent":35,"c":"#deb77a"}],"camera":"forward","thrust":1.5,"loop":true,"length":1320};
 $('starter').onclick=async()=>{try{await applyScene(airportStarter);announce('Airport Runway 01 loaded.');}catch(err){announce('Scene unchanged: '+err.message)}};
